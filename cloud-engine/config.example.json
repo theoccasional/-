@@ -1,0 +1,8 @@
+{
+  "DEVELOPER_ACCOUNT": "<填写你的>",
+  "DEVELOPER_PASSWORD": "<填写你的>",
+  "CLIENT_KEY": "<填写你的>",
+  "ADMIN_TOKEN": "<填写你的>",
+  "DEVICE_LOCK": false,
+  "MAX_CONCURRENT_SESSIONS": 8
+}
