@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>皮卡鱼云引擎 · Pikafish Cloud 2027.01.01</title>
+    <meta
+      name="description"
+      content="皮卡鱼（Pikafish）云引擎与 NNUE 权重托管。锁定 2027.01.01 版本，提供 Linux 通用引擎、权重文件与固定版本清单接口，供安卓 App 直接接入。"
+    />
+    <link rel="stylesheet" href="assets/styles.css" />
+  </head>
+  <body>
+    <div class="glow" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <a class="brand" href="./">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <rect x="1.5" y="1.5" width="29" height="29" rx="7" stroke="currentColor" stroke-width="1.6" />
+              <path d="M9 11.5h14M9 20.5h14M16 6.5v19" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".45" />
+              <circle cx="16" cy="16" r="3.6" fill="currentColor" />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <b>皮卡鱼云引擎</b>
+            <i>Pikafish Cloud</i>
+          </span>
+        </a>
+        <nav class="nav" aria-label="主导航">
+          <a href="#download">下载</a>
+          <a href="#quickstart">接入</a>
+          <a href="developers.html">开发者</a>
+          <a href="#release">版本</a>
+        </nav>
+        <div class="version-chip" title="当前托管版本">
+          <span class="dot dot-live" aria-hidden="true"></span>
+          <span class="mono">2027.01.01</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="wrap">
+          <p class="eyebrow">引擎 · 权重 · 版本清单，一套托管</p>
+          <h1>
+            把皮卡鱼放在云端，
+            <span class="grad">你的 App 只管调用。</span>
+          </h1>
+          <p class="lead">
+            本站托管皮卡鱼
+            <b class="mono">2027.01.01</b>
+            的 Linux 通用引擎与 NNUE 权重。云端跑 Linux，手机端不用再为 ABI、指令集、权重版本对不上而折腾。
+            所有下载地址与清单接口固定，换版本只改清单，不动代码。
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#download">下载引擎与权重</a>
+            <a class="btn btn-ghost" href="developers.html">看接口约定</a>
+          </div>
+
+          <dl class="facts" id="facts">
+            <div class="fact">
+              <dt>托管版本</dt>
+              <dd class="mono">2027.01.01</dd>
+            </div>
+            <div class="fact">
+              <dt>对比上一版</dt>
+              <dd class="mono">ELO <b class="up">+47.07</b></dd>
+            </div>
+            <div class="fact">
+              <dt>指令集</dt>
+              <dd>通用二进制 · 运行时自选</dd>
+            </div>
+            <div class="fact">
+              <dt>许可</dt>
+              <dd>GPLv3 · 非商业免费</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="wrap panel" aria-labelledby="status-title">
+        <div class="panel-head">
+          <h2 id="status-title">资产活性</h2>
+          <p class="panel-sub">每次打开本页实时探测，不是写死的绿灯。</p>
+        </div>
+        <ul class="probe" id="probe" aria-live="polite">
+          <li data-probe="engine">
+            <span class="probe-name">Linux 引擎</span>
+            <span class="probe-meta mono" data-role="meta">探测中…</span>
+            <span class="probe-state" data-role="state">—</span>
+          </li>
+          <li data-probe="weights">
+            <span class="probe-name">NNUE 权重</span>
+            <span class="probe-meta mono" data-role="meta">探测中…</span>
+            <span class="probe-state" data-role="state">—</span>
+          </li>
+          <li data-probe="manifest">
+            <span class="probe-name">版本清单</span>
+            <span class="probe-meta mono" data-role="meta">探测中…</span>
+            <span class="probe-state" data-role="state">—</span>
+          </li>
+        </ul>
+      </section>
+
+      <section class="wrap section" id="download" aria-labelledby="dl-title">
+        <div class="section-head">
+          <h2 id="dl-title">下载</h2>
+          <p>
+            全部来自官方
+            <span class="mono">Pikafish皮卡鱼-20270101</span>
+            发布包，原样托管，附 SHA-256 便于校验。
+          </p>
+        </div>
+
+        <div class="grid">
+          <article class="card card-feature">
+            <header>
+              <span class="tag tag-live">云端主力</span>
+              <h3>Linux · x86-64 通用</h3>
+            </header>
+            <p class="card-desc">
+              一个文件覆盖
+              <span class="mono">avx2 / bmi2 / vnni512</span>
+              等指令集，运行时自选，不用再按 CPU 挑包。云服务器、容器、WSL 都能直接跑。
+            </p>
+            <div class="file-row">
+              <code class="filename mono">Pikafish-Linux-x86-64-universal</code>
+              <span class="size mono">8.80 MB</span>
+            </div>
+            <p class="hash mono" data-hash="68fa7c591a808e027f6afa10cc8dd00c8ff7b04711097379a1c7a04cdd9bd70c">
+              SHA-256 68fa7c59…d9bd70c
+            </p>
+            <div class="card-actions">
+              <a
+                class="btn btn-primary btn-sm"
+                data-download="linux"
+                href="https://us-tiangong-data.oss-accelerate.aliyuncs.com/skycode/video/2027-01-02/2139167032539430912.bin"
+                download
+                >下载</a
+              >
+              <button class="btn btn-ghost btn-sm" type="button" data-copy="https://us-tiangong-data.oss-accelerate.aliyuncs.com/skycode/video/2027-01-02/2139167032539430912.bin">复制地址</button>
+            </div>
+          </article>
+
+          <article class="card card-feature">
+            <header>
+              <span class="tag tag-core">必须配套</span>
+              <h3>NNUE 权重</h3>
+            </header>
+            <p class="card-desc">
+              2027.01.01 的权重架构与旧版不兼容。<b>权重必须与引擎同版本</b>，混用会直接评估失败。
+            </p>
+            <div class="file-row">
+              <code class="filename mono">pikafish.nnue</code>
+              <span class="size mono">47.98 MB</span>
+            </div>
+            <p class="hash mono" data-hash="071aefc0730e124876a97609a4a75624d62fa5d3155858c9646a1a8272e9e458">
+              SHA-256 071aefc0…72e9e458
+            </p>
+            <div class="card-actions">
+              <a class="btn btn-primary btn-sm" data-download="weights" href="https://us-tiangong-data.oss-accelerate.aliyuncs.com/skycode/video/2027-01-02/2139167201877884928.nnue" download>下载</a>
+              <button class="btn btn-ghost btn-sm" type="button" data-copy="https://us-tiangong-data.oss-accelerate.aliyuncs.com/skycode/video/2027-01-02/2139167201877884928.nnue">复制地址</button>
+            </div>
+          </article>
+
+          <article class="card">
+            <header>
+              <h3>Android · arm64</h3>
+            </header>
+            <p class="card-desc">给要在手机上本地算的场景。放进 APK 的 <span class="mono">lib/arm64-v8a</span> 才能执行。</p>
+            <div class="file-row">
+              <code class="filename mono">Pikafish-Android-arm64-universal</code>
+              <span class="size mono">3.03 MB</span>
+            </div>
+            <div class="card-actions">
+              <a class="btn btn-ghost btn-sm" data-download="android" href="https://us-tiangong-data.oss-accelerate.aliyuncs.com/skycode/video/2027-01-02/2139167228352331776.bin" download>下载</a>
+            </div>
+          </article>
+
+          <article class="card">
+            <header>
+              <h3>Windows · x86-64</h3>
+            </header>
+            <p class="card-desc">桌面端复盘或配合象棋界面使用。</p>
+            <div class="file-row">
+              <code class="filename mono">Pikafish-Windows-x86-64-universal.exe</code>
+              <span class="size mono">9.10 MB</span>
+            </div>
+            <div class="card-actions">
+              <a class="btn btn-ghost btn-sm" data-download="windows" href="https://us-tiangong-data.oss-accelerate.aliyuncs.com/skycode/video/2027-01-02/2139167233790525440.exe" download>下载</a>
+            </div>
+          </article>
+
+          <article class="card">
+            <header>
+              <h3>macOS · Universal</h3>
+            </header>
+            <p class="card-desc">Apple 芯片与 Intel 同一份。</p>
+            <div class="file-row">
+              <code class="filename mono">Pikafish-MacOS-universal</code>
+              <span class="size mono">8.42 MB</span>
+            </div>
+            <div class="card-actions">
+              <a class="btn btn-ghost btn-sm" data-download="macos" href="https://us-tiangong-data.oss-accelerate.aliyuncs.com/skycode/video/2027-01-02/2139167248745037824.bin" download>下载</a>
+            </div>
+          </article>
+        </div>
+        <p class="legal">
+          引擎：GPLv3，可自由使用与分发，分发时需保留许可与源码获取方式。权重：另有 NNUE 许可，随包提供，使用即视为同意。
+        </p>
+      </section>
+
+      <section class="wrap section" id="quickstart" aria-labelledby="qs-title">
+        <div class="section-head">
+          <h2 id="qs-title">三行跑起来</h2>
+          <p>云端第一件事永远是：把引擎和同版本权重放到同一目录。</p>
+        </div>
+
+        <div class="code-card">
+          <div class="code-head">
+            <span class="mono">bash</span>
+            <button class="copy-btn" type="button" data-copy-block>复制</button>
+          </div>
+          <pre class="mono"><code>curl -L -o pikafish "&lt;linux 下载地址&gt;" &amp;&amp; chmod +x pikafish
+curl -L -o pikafish.nnue "&lt;权重下载地址&gt;"      # 必须与引擎同版本
+./pikafish &lt;&lt;&lt; $'uci\nposition startpos\ngo depth 18\nquit'</code></pre>
+        </div>
+
+        <div class="notes">
+          <div class="note">
+            <h4>权重放哪</h4>
+            <p>与可执行文件同目录即可，引擎启动时自动加载 <span class="mono">pikafish.nnue</span>。</p>
+          </div>
+          <div class="note">
+            <h4>别按 CPU 挑包</h4>
+            <p>2026.09.25 起官方已合并指令集，通用二进制自动选择，选错包的问题不存在了。</p>
+          </div>
+          <div class="note">
+            <h4>并发就是核数</h4>
+            <p>一个分析大约吃掉一个核。要做接口，一定配上 nodes 上限、单用户并发 1、同局面结果缓存。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap section" id="api" aria-labelledby="api-title">
+        <div class="section-head">
+          <h2 id="api-title">给 App 的接入口</h2>
+          <p>路径与字段一旦发布就不再改，换引擎版本只更新版本号。</p>
+        </div>
+
+        <div class="endpoint-table">
+          <div class="endpoint-row endpoint-head">
+            <span>用途</span><span>地址</span><span>说明</span>
+          </div>
+          <div class="endpoint-row">
+            <span class="mono">版本清单</span>
+            <span class="mono">/assets/versions.json</span>
+            <span>App 启动时拉一次，拿到当前版本与各平台下载地址</span>
+          </div>
+          <div class="endpoint-row">
+            <span class="mono">引擎文件</span>
+            <span class="mono" data-text="linux-url">—</span>
+            <span>支持断点续传，带 SHA-256</span>
+          </div>
+          <div class="endpoint-row">
+            <span class="mono">权重文件</span>
+            <span class="mono" data-text="nnue-url">—</span>
+            <span>与引擎版本严格配对</span>
+          </div>
+        </div>
+
+        <a class="btn btn-ghost" href="developers.html">完整字段、示例与错误码 →</a>
+      </section>
+
+      <section class="wrap section" id="release" aria-labelledby="rel-title">
+        <div class="section-head">
+          <h2 id="rel-title">这一版改了什么</h2>
+          <p>官方更新日志摘录，测试环境 8 核 100 秒 + 1 秒，2000 局，随机高优开局。</p>
+        </div>
+
+        <div class="release">
+          <div class="release-head">
+            <span class="tag tag-live">当前</span>
+            <h3 class="mono">2027.01.01</h3>
+            <span class="release-note">提升引擎搜索、更新权重架构、引擎提速</span>
+          </div>
+          <div class="release-stats">
+            <div><span>胜</span><b class="mono">692</b></div>
+            <div><span>和</span><b class="mono">886</b></div>
+            <div><span>负</span><b class="mono">422</b></div>
+            <div><span>胜率</span><b class="mono">56.75%</b></div>
+            <div><span>ELO</span><b class="mono up">+47.07 ±6.53</b></div>
+          </div>
+        </div>
+
+        <ol class="timeline">
+          <li>
+            <span class="mono t">2026.09.25</span>
+            <p>优化搜索、更新权重、完善规则，并合并指令集由引擎自动选择。</p>
+          </li>
+          <li>
+            <span class="mono t">2026.01.31</span>
+            <p>优化引擎参数，更新权重架构。</p>
+          </li>
+        </ol>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <div>
+          <b>皮卡鱼云引擎</b>
+          <span class="mono">2027.01.01</span>
+        </div>
+        <p>
+          引擎与权重版权归皮卡鱼项目及其贡献者所有。本站仅做同版本托管，不修改二进制，不改变许可。
+        </p>
+      </div>
+    </footer>
+
+    <script type="module" src="assets/main.js"></script>
+  </body>
+</html>

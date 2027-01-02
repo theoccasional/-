@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>开发者 · 皮卡鱼云引擎 2027.01.01</title>
+    <meta
+      name="description"
+      content="皮卡鱼云引擎的开发者接入约定：固定版本清单、下载地址、校验方式与升级策略。"
+    />
+    <link rel="stylesheet" href="assets/styles.css" />
+  </head>
+  <body>
+    <div class="glow" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <a class="brand" href="./">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <rect x="1.5" y="1.5" width="29" height="29" rx="7" stroke="currentColor" stroke-width="1.6" />
+              <path d="M9 11.5h14M9 20.5h14M16 6.5v19" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".45" />
+              <circle cx="16" cy="16" r="3.6" fill="currentColor" />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <b>皮卡鱼云引擎</b>
+            <i>Pikafish Cloud</i>
+          </span>
+        </a>
+        <nav class="nav" aria-label="主导航">
+          <a href="index.html#download">下载</a>
+          <a href="index.html#quickstart">接入</a>
+          <a href="developers.html" aria-current="page">开发者</a>
+          <a href="index.html#release">版本</a>
+        </nav>
+        <div class="version-chip" title="当前托管版本">
+          <span class="dot dot-live" aria-hidden="true"></span>
+          <span class="mono">2027.01.01</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="doc">
+      <div class="wrap">
+        <p class="eyebrow">Developer Contract</p>
+        <h1 class="doc-title">接一次，后面只跟版本号。</h1>
+        <p class="lead">
+          路径、字段名、错误语义发布后不再变。换引擎版本时，只改
+          <span class="mono">version</span> 与
+          <span class="mono">assets[*].url</span>，App 侧逻辑不动。
+        </p>
+
+        <div class="callout">
+          <b>先讲清楚边界。</b>
+          本站托管的是<b>引擎二进制、NNUE 权重和版本清单</b>，属于资产层，任何客户端都能拉。
+          真正的“在线分析”需要一台能持续跑引擎的机器：并发多少、要多少节点、谁来限流，都是那台机器的成本。
+          所以引擎进程跑在你可控的节点上，本站负责让它<b>永远能拿到正确的、配对的、可校验的文件</b>。
+        </div>
+
+        <h2>1 · 版本清单</h2>
+        <p>App 启动或每日首次进前台时拉一次。响应很小，缓存 5 分钟完全够。</p>
+
+        <div class="endpoint-table">
+          <div class="endpoint-row endpoint-head">
+            <span>方法</span><span>地址</span><span>说明</span>
+          </div>
+          <div class="endpoint-row">
+            <span class="mono">GET</span>
+            <span class="mono">/assets/versions.json</span>
+            <span>全量清单，含版本号、各平台文件、大小与 SHA-256</span>
+          </div>
+        </div>
+
+        <div class="code-card">
+          <div class="code-head">
+            <span class="mono">json · 关键字段</span>
+            <button class="copy-btn" type="button" data-copy-block>复制</button>
+          </div>
+          <pre class="mono"><code>{
+  "engine": { "version": "2027.01.01", "released_at": "2027-01-01" },
+  "assets": {
+    "linux":   { "filename": "Pikafish-Linux-x86-64-universal",
+                 "size": 9223712, "sha256": "68fa7c59...", "url": "..." },
+    "weights": { "filename": "pikafish.nnue",
+                 "size": 50308806, "sha256": "071aefc0...", "url": "..." }
+  },
+  "compat": { "weights_must_match_engine": true, "protocol": "uci" }
+}</code></pre>
+        </div>
+
+        <table class="field-table">
+          <thead>
+            <tr><th>字段</th><th>类型</th><th>用法</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono">engine.version</td>
+              <td class="mono">string</td>
+              <td>与你上次下载的版本比对，不同才提示更新</td>
+            </tr>
+            <tr>
+              <td class="mono">assets.*.url</td>
+              <td class="mono">string</td>
+              <td>直接下载；地址稳定，但不要硬编码进 App</td>
+            </tr>
+            <tr>
+              <td class="mono">assets.*.sha256</td>
+              <td class="mono">string</td>
+              <td>下载完必须校验，这是防中间篡改的唯一手段</td>
+            </tr>
+            <tr>
+              <td class="mono">assets.*.size</td>
+              <td class="mono">number</td>
+              <td>用于进度条与断点续传的完整性判断</td>
+            </tr>
+            <tr>
+              <td class="mono">compat.weights_must_match_engine</td>
+              <td class="mono">boolean</td>
+              <td>恒为 true。权重换架构后，旧权重会直接评估失败</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h2>2 · 下载与校验</h2>
+
+        <div class="code-card">
+          <div class="code-head">
+            <span class="mono">bash</span>
+            <button class="copy-btn" type="button" data-copy-block>复制</button>
+          </div>
+          <pre class="mono"><code>URL=$(curl -s /assets/versions.json | jq -r '.assets.linux.url')
+SHA=$(curl -s /assets/versions.json | jq -r '.assets.linux.sha256')
+
+curl -L -C - -o pikafish "$URL"          # -C - 断点续传
+echo "$SHA  pikafish" | sha256sum -c -   # 校验，两个文件都要走一遍</code></pre>
+        </div>
+
+        <div class="code-card">
+          <div class="code-head">
+            <span class="mono">kotlin · Android 侧读取清单</span>
+            <button class="copy-btn" type="button" data-copy-block>复制</button>
+          </div>
+          <pre class="mono"><code>val body = OkHttpClient()
+    .newCall(Request.Builder().url("$BASE/assets/versions.json").build())
+    .execute().body()!!.string()
+
+val json = JSONObject(body)
+val version = json.getJSONObject("engine").getString("version")
+val weights = json.getJSONObject("assets").getJSONObject("weights")
+// 版本不同才下载：省流量，也避免每次启动都去探大文件</code></pre>
+        </div>
+
+        <h2>3 · 几个必须守住的规矩</h2>
+
+        <div class="notes">
+          <div class="note">
+            <h4>引擎与权重同版本</h4>
+            <p>
+              2027.01.01 更新了权重架构。新引擎配旧
+              <span class="mono">.nnue</span> 会加载失败——不是棋力下降，是直接不可用。
+            </p>
+          </div>
+          <div class="note">
+            <h4>不要按 CPU 挑指令集</h4>
+            <p>
+              通用二进制在启动时自选
+              <span class="mono">avx2 / bmi2 / vnni512</span>。按 CPU 猜包是旧习惯，现在只会引入故障。
+            </p>
+          </div>
+          <div class="note">
+            <h4>安卓上别指望 exec</h4>
+            <p>
+              Android 10+ 禁止在私有目录执行二进制。要本地跑，把文件放进 APK 的
+              <span class="mono">lib/arm64-v8a</span>，或走 JNI 封装。
+            </p>
+          </div>
+        </div>
+
+        <h2>4 · 升级与回滚</h2>
+        <p>
+          本站只托管一个“当前版本”，不做并行多版本。原因是权重与引擎强绑定，多版本并存只会制造“下错配对”的故障。
+          需要回滚时告诉维护者，切回上一版即可，路径与字段都不变。
+        </p>
+
+        <div class="callout callout-warn">
+          <b>并发提醒。</b>
+          一次 depth 20 左右的分析约占满一个核。做在线接口时，请给每个请求设 nodes 上限、单用户并发限制 1，
+          并对同一 FEN + 同一深度做结果缓存——复盘类请求的重复率通常高得惊人。
+        </div>
+
+        <p class="back"><a class="btn btn-ghost" href="index.html">← 回到下载页</a></p>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <div>
+          <b>皮卡鱼云引擎</b>
+          <span class="mono">2027.01.01</span>
+        </div>
+        <p>引擎与权重版权归皮卡鱼项目及其贡献者所有。本站仅做同版本托管。</p>
+      </div>
+    </footer>
+
+    <script type="module" src="assets/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,72 @@
+{
+  "schema": "pikafish-cloud/v1",
+  "engine": {
+    "name": "Pikafish",
+    "display_name": "皮卡鱼",
+    "version": "2027.01.01",
+    "released_at": "2027-01-01",
+    "source_archive": "Pikafish皮卡鱼-20270101.zip",
+    "source_archive_sha256": "9e343011f8752c4ccb4cc17f3708c05e7184d64c4b1821758ea15bcff799efd6"
+  },
+  "assets": {
+    "linux": {
+      "platform": "linux",
+      "arch": "x86-64",
+      "variant": "universal",
+      "filename": "Pikafish-Linux-x86-64-universal",
+      "size": 9223712,
+      "sha256": "68fa7c591a808e027f6afa10cc8dd00c8ff7b04711097379a1c7a04cdd9bd70c",
+      "url": "https://us-tiangong-data.oss-accelerate.aliyuncs.com/skycode/video/2027-01-02/2139167032539430912.bin",
+      "note": "运行时自动选择指令集，无需区分 avx2 / bmi2 / vnni512"
+    },
+    "weights": {
+      "platform": "any",
+      "arch": "any",
+      "variant": "nnue",
+      "filename": "pikafish.nnue",
+      "size": 50308806,
+      "sha256": "071aefc0730e124876a97609a4a75624d62fa5d3155858c9646a1a8272e9e458",
+      "url": "https://us-tiangong-data.oss-accelerate.aliyuncs.com/skycode/video/2027-01-02/2139167201877884928.nnue",
+      "note": "与 2027.01.01 引擎严格配对，不可与旧版引擎混用"
+    },
+    "android": {
+      "platform": "android",
+      "arch": "arm64-v8a",
+      "variant": "universal",
+      "filename": "Pikafish-Android-arm64-universal",
+      "size": 3176224,
+      "sha256": "0534fdc3c849c29421633eca292cb9342d6af61abc0b5f78fdc2bd4e9aba203b",
+      "url": "https://us-tiangong-data.oss-accelerate.aliyuncs.com/skycode/video/2027-01-02/2139167228352331776.bin",
+      "note": "需放入 APK 的 lib/arm64-v8a 才能在 Android 10+ 上执行"
+    },
+    "windows": {
+      "platform": "windows",
+      "arch": "x86-64",
+      "variant": "universal",
+      "filename": "Pikafish-Windows-x86-64-universal.exe",
+      "size": 9546240,
+      "sha256": "bd3375ee793777d90f940927c38977c049d0f91deeb6fd5096eb77f14674c7b0",
+      "url": "https://us-tiangong-data.oss-accelerate.aliyuncs.com/skycode/video/2027-01-02/2139167233790525440.exe"
+    },
+    "macos": {
+      "platform": "macos",
+      "arch": "universal",
+      "variant": "universal",
+      "filename": "Pikafish-MacOS-universal",
+      "size": 8823760,
+      "sha256": "539381e78d1c4e1f69a83e0751d32447a1954b55c460bc87bbafef0f29cb4ed5",
+      "url": "https://us-tiangong-data.oss-accelerate.aliyuncs.com/skycode/video/2027-01-02/2139167248745037824.bin"
+    }
+  },
+  "compat": {
+    "weights_must_match_engine": true,
+    "protocol": "uci",
+    "android_exec_note": "Android 10+ 禁止在私有目录 execve，原生二进制须随 APK 放入 lib/<abi>/"
+  },
+  "license": {
+    "engine": "GPL-3.0",
+    "weights": "Pikafish NNUE License（随包提供）",
+    "commercial": "非商业使用免费"
+  },
+  "updated_at": "2027-01-02T00:00:00Z"
+}

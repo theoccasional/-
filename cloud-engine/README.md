@@ -1,4 +1,4 @@
-# 黄昏象棋 · 云引擎后端（Pikafish 2026-09-25）
+# 黄昏象棋 · 云引擎后端（Pikafish 2027-01-01）
 
 本目录是云引擎服务端：`server.py`（FastAPI + WebSocket UCI）+ `engine/pikafish`（Linux ELF）+ `engine/pikafish.nnue`。
 

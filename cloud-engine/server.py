@@ -11,7 +11,7 @@ Pikafish 私有云引擎服务（单端口 HTTP + 纯 UCI WebSocket）
                           设 MAX_SESSIONS=1 可退回单会话顶替模式
 另：引擎与权重只在本机运行，不提供任何文件下载接口。
 """
-import os, sys, json, time, hmac, base64, hashlib, threading, subprocess, queue, asyncio, uuid
+import os, sys, json, time, hmac, base64, hashlib, threading, subprocess, queue, asyncio, uuid, platform, struct
 from pathlib import Path
 from collections import OrderedDict
 
@@ -21,9 +21,11 @@ from fastapi.staticfiles import StaticFiles
 from starlette.status import HTTP_401_UNAUTHORIZED, HTTP_403_FORBIDDEN
 
 BASE = Path(__file__).resolve().parent
-ENGINE_DIR = BASE / "engine"
+# 引擎目录允许用环境变量覆盖（方便测试多平台混合目录）；默认 engine/
+ENGINE_DIR = Path(os.environ.get("PIKAFISH_ENGINE_DIR") or (BASE / "engine"))
 ENGINE_BIN = ENGINE_DIR / "pikafish"
 WEIGHT_FILE = ENGINE_DIR / "pikafish.nnue"
+SITE_DIR = BASE / "site"
 CONFIG_FILE = BASE / "config.json"
 STATE_FILE = BASE / "state.json"
 
@@ -146,42 +148,83 @@ def require_auth(authorization: str = Header(default=""),
 
 
 # ---------- UCI 引擎 ----------
-def _resolve_engine_bin() -> Path:
-    """★ 鲁棒性：不挑系统、不挑名字 —— 只要 engine/ 里有能在本机跑的 ELF 就选它。
-    （用户把整包 Windows/Android/Linux 全丢进 engine/ 也能跑：ELF 魔数判断，
-     优先文件名带 linux 的，其次任意 ELF；.exe/.apk 之类自动跳过。）"""
-    if ENGINE_BIN.exists():
-        return ENGINE_BIN
+_ELF_MACHINE_BY_ARCH = {
+    "x86_64": 0x3E, "amd64": 0x3E,
+    "aarch64": 0xB7, "arm64": 0xB7,
+    "armv7l": 0x28, "armv6l": 0x28, "arm": 0x28,
+    "i386": 0x03, "i686": 0x03, "x86": 0x03,
+    "riscv64": 0xF3, "loongarch64": 0x102,
+}
+_ELF_SKIP_EXT = {".exe", ".dll", ".so", ".dylib", ".apk", ".dmg", ".zip", ".7z", ".rar", ".nnue", ".bin.gz"}
+
+
+def _is_elf_for_this_host(p: Path) -> bool:
+    """只认能在本机跑的 ELF：Linux/Android 都是 ELF，但架构不同（x86-64 vs arm64）；
+    Windows .exe(PE)、macOS(Mach-O)、.apk/.so/权重一律跳过。"""
+    if p.suffix.lower() in _ELF_SKIP_EXT or p.stat().st_size < 500_000:
+        return False
     try:
-        cands = [p for p in ENGINE_DIR.iterdir() if p.is_file() and p.stat().st_size > 500_000]
+        with open(p, "rb") as f:
+            hdr = f.read(64)
     except Exception:
+        return False
+    if len(hdr) < 20 or hdr[:4] != b"\x7fELF":
+        return False
+    if hdr[5] == 2:  # 大端 ELF
+        machine = struct.unpack(">H", hdr[18:20])[0]
+    else:
+        machine = struct.unpack("<H", hdr[18:20])[0]
+    arch = (platform.machine() or "").lower()
+    want = _ELF_MACHINE_BY_ARCH.get(arch)
+    if want is None:
+        return True  # 未知宿主架构：只要是 ELF 就收
+    return machine == want
+
+
+def _iter_engine_files():
+    try:
+        for p in ENGINE_DIR.rglob("*"):
+            if p.is_file():
+                yield p
+    except Exception:
+        return
+
+
+def _resolve_engine_bin() -> Path:
+    """★ 鲁棒性：不挑系统、不挑名字、不挑目录层级 —— 只要 engine/ 里有能在本机跑的引擎就选它。
+    用户把整包 Windows(.exe) / macOS / Android(arm64) / Linux(x86-64) / 权重 全丢进 engine/，
+    这里按 ELF 魔数 + 本机 CPU 架构自动挑出 Linux x86-64 可执行文件，优先文件名带 linux 的。"""
+    if _is_elf_for_this_host(ENGINE_BIN) if ENGINE_BIN.exists() else False:
         return ENGINE_BIN
-    elfs = []
-    for p in cands:
-        try:
-            with open(p, "rb") as f:
-                if f.read(4) != b"\x7fELF":
-                    continue
-        except Exception:
-            continue
-        elfs.append(p)
+    elfs = [p for p in _iter_engine_files() if _is_elf_for_this_host(p)]
     if not elfs:
         return ENGINE_BIN
-    elfs.sort(key=lambda p: (0 if "linux" in p.name.lower() else 1, -p.stat().st_size))
+    def rank(p: Path):
+        nm = p.name.lower()
+        full = str(p).lower()
+        return (
+            0 if "linux" in nm or "/linux" in full else 1,
+            0 if "pikafish" in nm else 1,
+            -p.stat().st_size,
+        )
+    elfs.sort(key=rank)
     return elfs[0]
 
 
 def _resolve_weight_file() -> Path:
-    """★ 鲁棒性：优先 pikafish.nnue，找不到就取 engine/ 下任意 .nnue（取最大的那份）。"""
+    """★ 鲁棒性：优先 pikafish.nnue，找不到就取 engine/（含子目录）下任意 NNUE 权重（取最大的那份）。"""
     if WEIGHT_FILE.exists():
         return WEIGHT_FILE
-    try:
-        nns = [p for p in ENGINE_DIR.iterdir() if p.is_file() and p.suffix.lower() == ".nnue"]
-    except Exception:
-        return WEIGHT_FILE
+    nns = []
+    for p in _iter_engine_files():
+        nm = p.name.lower()
+        if p.suffix.lower() == ".nnue" or "nnue" in nm:
+            nns.append(p)
     if not nns:
         return WEIGHT_FILE
-    nns.sort(key=lambda p: -p.stat().st_size)
+    nns.sort(key=lambda p: (0 if p.name.lower() == "pikafish.nnue" else 1,
+                            0 if "pikafish" in p.name.lower() else 1,
+                            -p.stat().st_size))
     return nns[0]
 
 
@@ -215,12 +258,14 @@ class UciEngine:
                 sha.update(chunk)
         self.weight_sha = sha.hexdigest()
         self.proc = subprocess.Popen(
-            [str(self.bin_path)], cwd=str(ENGINE_DIR),
+            [str(self.bin_path)], cwd=str(self.bin_path.parent),
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
             text=True, bufsize=1, encoding="utf-8", errors="replace",
         )
         threading.Thread(target=self._read_loop, daemon=True).start()
         self._raw("uci", expect="uciok", timeout=30)
+        # 显式指定同目录所选权重（文件名/子目录不同也能配对；引擎与权重必须同版本）
+        self._raw(f"setoption name EvalFile value {self.weight_path.resolve()}", expect=None)
         self._raw("isready", expect="readyok", timeout=120)
         self.ready = True
 
@@ -323,7 +368,7 @@ app = FastAPI(title="Pikafish Cloud Engine", docs_url=None, redoc_url=None, open
 
 
 # ---------- 登录页 ----------
-@app.get("/", response_class=HTMLResponse)
+@app.get("/admin", response_class=HTMLResponse)
 async def index():
     return """<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -343,7 +388,7 @@ pre{background:#12151b;border:1px solid #2c313c;border-radius:9px;padding:12px;o
 .lock{font-size:12px;color:#8b94a6;margin-top:16px;line-height:1.7;border-top:1px solid #2c313c;padding-top:12px}
 </style></head><body><div class="card">
 <h1>私有云引擎 · 开发者鉴权</h1>
-<p class="sub">Pikafish 2026.09.25 配套 · 仅设计者本人使用</p>
+<p class="sub">皮卡鱼云引擎 · 仅设计者本人使用</p>
 <label>账号</label><input id="acc" autocomplete="username" placeholder="账号">
 <label>密码</label><input id="pwd" type="password" autocomplete="current-password" placeholder="密码">
 <label>客户端密钥</label><input id="key" type="password" placeholder="APK 内置密钥">
@@ -609,9 +654,17 @@ async def api_admin(request: Request):
     return {"ok": False}
 
 
+# ---------- 同机托管静态介绍页（site/：皮卡鱼云引擎页面 + /assets/versions.json）----------
+if SITE_DIR.exists():
+    try:
+        app.mount("/", StaticFiles(directory=str(SITE_DIR), html=True), name="site")
+    except Exception as e:
+        print("[site] mount failed:", e)
+
+
 if __name__ == "__main__":
     import uvicorn
     port = int(os.environ.get("PORT", "3000"))
-    print(f"[cloud] engine={ENGINE.version} weight={WEIGHT_FILE.name} ready={ENGINE.ready} "
-          f"device_lock={DEVICE_LOCK} max_sessions={MAX_SESSIONS}", flush=True)
+    print(f"[cloud] engine={ENGINE.version} bin={ENGINE.bin_path} weight={ENGINE.weight_path} "
+          f"ready={ENGINE.ready} device_lock={DEVICE_LOCK} max_sessions={MAX_SESSIONS}", flush=True)
     uvicorn.run(app, host="0.0.0.0", port=port, log_level="warning")
